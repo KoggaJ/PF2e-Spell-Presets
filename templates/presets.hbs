@@ -1,0 +1,50 @@
+<div class="presets-layout">
+  <div class="presets-body">
+    <div class="presets-list">
+      {{#each presets}}
+        <button type="button" draggable="true" class="preset-button {{#if selected}}selected{{/if}}"
+                data-action="selectPreset" data-preset-id="{{id}}"
+                style="background: {{color}}; color: {{textColor}};">{{name}}</button>
+      {{/each}}
+      <button type="button" class="preset-create" data-action="createPreset">Create Preset +</button>
+    </div>
+    <div class="presets-divider"></div>
+    <div class="presets-details">
+          <div class="presets-details">
+      {{#if current}}
+        {{#each ranks}}
+          <h4 class="rank-header">{{label}}</h4>
+          <ol class="rank-spells">
+            {{#each slots}}
+              {{#if empty}}
+                <li><span class="dim">Empty slot</span></li>
+              {{else if missing}}
+                <li><span class="dim">{{name}} (missing)</span></li>
+              {{else}}
+                <li class="spell-row" data-action="openSpell" data-spell-id="{{id}}">
+                  <img src="{{img}}" alt="">
+                  <span>{{name}}</span>
+                </li>
+              {{/if}}
+            {{/each}}
+          </ol>
+        {{/each}}
+      {{else}}
+        <p class="presets-placeholder dim">Choose a preset to load</p>
+      {{/if}}
+    </div>
+    </div>
+  </div>
+  <footer class="presets-footer">
+    <button type="button" data-action="editPreset" {{#unless current}}disabled{{/unless}}>
+      <i class="fas fa-pen-to-square"></i> Edit
+    </button>
+    <button type="button" data-action="deletePreset" {{#unless current}}disabled{{/unless}}>
+      <i class="fas fa-trash"></i>
+      {{#if confirmDelete}}Confirm Delete?{{else}}Delete{{/if}}
+    </button>
+    <button type="button" data-action="loadPreset" {{#unless current}}disabled{{/unless}}>
+      <i class="fas fa-download"></i> Load
+    </button>
+  </footer>
+</div>
