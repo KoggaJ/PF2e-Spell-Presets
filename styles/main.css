@@ -111,7 +111,7 @@
 .spell-presets-app .rank-header {
   margin: 0;
   padding: 0.25rem 0.5rem;
-  background: #5e0000;
+  background: #590000;
   color: #fff;
 }
 
@@ -153,4 +153,8 @@
 
 .spell-presets-app .rank-spells li.spell-row:hover {
   background: rgba(128, 128, 128, 0.2);
+}
+
+.spell-presets-app .rank-spells li.spell-row img {
+  pointer-events: none;
 }
