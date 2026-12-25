@@ -20,7 +20,7 @@
     "packs": [],
     "url": "https://github.com/KoggaJ/PF2e-Spell-Presets",
     "manifest": "https://github.com/KoggaJ/PF2e-Spell-Presets/releases/latest/download/module.json",
-    "download": "https://github.com/KoggaJ/PF2e-Spell-Presets/releases/download/1.0.0/module.zip",
+    "download": "https://github.com/KoggaJ/PF2e-Spell-Presets/releases/download/1.0/module.zip",
     "socket": true,
 
   "flags": {
