@@ -68,10 +68,25 @@ export async function reorderPresets(entry, orderedIds) {
   await game.settings.set(MODULE_ID, SETTING, result);
 }
 
+//Drag-and-drop replace
+export async function setPresetSpell(presetId, rank, index, spell) {
+  const presets = getAll();
+  const slots = presets.find((p) => p.id === presetId)?.slots[`slot${rank}`];
+  if (!slots || index >= slots.length) return;
+  slots[index] = { id: spell.id, name: spell.name };
+  await game.settings.set(MODULE_ID, SETTING, presets);
+}
+
 
 //Footer Buttons
 export async function updatePreset(presetId, { name, color }) {
   const presets = getAll().map((p) => (p.id === presetId ? { ...p, name, color } : p));
+  await game.settings.set(MODULE_ID, SETTING, presets);
+}
+
+export async function updatePresetSpells(entry, presetId) {
+  const slots = captureSlots(entry);
+  const presets = getAll().map((p) => (p.id === presetId ? { ...p, slots } : p));
   await game.settings.set(MODULE_ID, SETTING, presets);
 }
 

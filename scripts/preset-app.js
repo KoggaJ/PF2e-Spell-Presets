@@ -1,6 +1,6 @@
 import {
   getPresets, savePreset, reorderPresets, findSpell,
-  updatePreset, deletePreset, loadPreset
+  updatePreset, deletePreset, loadPreset, setPresetSpell, updatePresetSpells
 } from "./presets.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
@@ -50,6 +50,7 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       selectPreset: this.#onSelectPreset,
       openSpell: this.#onOpenSpell,
       editPreset: this.#onEditPreset,
+      updatePreset: this.#onUpdatePreset,
       deletePreset: this.#onDeletePreset,
       loadPreset: this.#onLoadPreset
     }
@@ -103,7 +104,8 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       entry: this.entry,
       presets,
       current,
-      confirmDelete: this.confirmDelete,
+      confirmUpdate: this.confirming === "update",
+      confirmDelete: this.confirming === "delete",
       ranks: current ? this.#prepareRanks(current) : []
     };
   }
@@ -115,18 +117,13 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       .filter(({ slots }) => slots.length)
       .sort((a, b) => a.rank - b.rank)
       .map(({ rank, slots }) => ({
+        rank,
         label: labels[rank] ?? `${rank}th Rank`,
         slots: slots.map((saved) => {
           if (!saved) return { empty: true };
           const spell = findSpell(this.entry, saved);
           return spell
-            ? {
-                id: spell.id,
-                uuid: spell.uuid,
-                name: spell.name,
-                img: spell.img,
-                glyph: spell.actionGlyph
-              }
+            ? { id: spell.id, name: spell.name, img: spell.img, glyph: spell.actionGlyph }
             : { missing: true, name: saved.name };
         })
       }));
@@ -159,14 +156,46 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
       );
     });
 
-    this.element.querySelector(".presets-details").addEventListener("dragstart", (event) => {
-    const row = event.target.closest(".spell-row");
-    const spell = row && this.entry.actor.items.get(row.dataset.spellId);
-    if (!spell) return;
-    event.dataTransfer.setData("text/plain", JSON.stringify(spell.toDragData()));
+    this.#activateSpellDragging(this.element.querySelector(".presets-details"));
+    this.#activateReordering(list);
+  }
+
+  // Dragging spells out of the preset, and dropping spells onto its slots
+  #activateSpellDragging(details) {
+    details.addEventListener("dragstart", (event) => {
+      const row = event.target.closest(".spell-row");
+      const spell = row && this.entry.actor.items.get(row.dataset.spellId);
+      if (spell) event.dataTransfer.setData("text/plain", JSON.stringify(spell.toDragData()));
     });
 
-    this.#activateReordering(list);
+    details.addEventListener("dragover", (event) => {
+      if (event.target.closest(".preset-slot")) event.preventDefault();
+    });
+
+    details.addEventListener("drop", (event) => {
+      const slot = event.target.closest(".preset-slot");
+      if (!slot) return;
+      event.preventDefault();
+      this.#onDropSpell(event, Number(slot.dataset.rank), Number(slot.dataset.index));
+    });
+  }
+
+  async #onDropSpell(event, rank, index) {
+    const data = foundry.applications.ux.TextEditor.implementation.getDragEventData(event);
+    if (data.type !== "Item" || !data.uuid) return;
+    const presetId = this.selectedId;
+    const item = await fromUuid(data.uuid);
+
+    // Only spells already in this entry's spell list
+    const spell = this.entry.spells.get(item?.id);
+    if (!spell || spell.uuid !== item.uuid) {
+      return ui.notifications.error("That spell isn't in this entry's spell list.");
+    }
+    const fits = rank === 0 ? spell.isCantrip : !spell.isCantrip && spell.baseRank <= rank;
+    if (!fits) return ui.notifications.error(`${spell.name} doesn't fit in that slot.`);
+
+    await setPresetSpell(presetId, rank, index, spell);
+    this.render();
   }
 
   #activateReordering(list) {
@@ -222,7 +251,7 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   // Click handlers
   static async #onCreatePreset() {
-    this.confirmDelete = false;
+    this.confirming = null;
     const data = await promptPreset("Create Preset");
     if (data) this.selectedId = (await savePreset(this.entry, data)).id;
     this.render();
@@ -230,7 +259,7 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static #onSelectPreset(event, target) {
     this.selectedId = target.dataset.presetId;
-    this.confirmDelete = false;
+    this.confirming = null;
     this.render();
   }
 
@@ -241,26 +270,39 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onEditPreset() {
     const preset = this.selectedPreset;
     if (!preset) return;
-    this.confirmDelete = false;
+    this.confirming = null;
     const data = await promptPreset("Edit Preset", preset);
     if (data) await updatePreset(preset.id, data);
     this.render();
   }
 
+  static async #onUpdatePreset() {
+    if (!this.selectedPreset) return;
+    if (this.confirming !== "update") {
+      this.confirming = "update";
+      return this.render();
+    }
+    this.confirming = null;
+    await updatePresetSpells(this.entry, this.selectedId);
+    this.render();
+  }
+
   static async #onDeletePreset() {
     if (!this.selectedPreset) return;
-    if (this.confirmDelete) {
-      await deletePreset(this.selectedId);
-      this.selectedId = null;
+    if (this.confirming !== "delete") {
+      this.confirming = "delete";
+      return this.render();
     }
-    this.confirmDelete = !this.confirmDelete;
+    this.confirming = null;
+    await deletePreset(this.selectedId);
+    this.selectedId = null;
     this.render();
   }
 
   static async #onLoadPreset() {
     const preset = this.selectedPreset;
     if (!preset) return;
-    this.confirmDelete = false;
+    this.confirming = null;
     this.render();
 
     if (this.entry.isFlexible) {

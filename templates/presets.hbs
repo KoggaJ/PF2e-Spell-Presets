@@ -16,11 +16,12 @@
           <ol class="rank-spells">
             {{#each slots}}
               {{#if empty}}
-                <li><span class="dim">Empty slot</span></li>
+                <li class="preset-slot" data-rank="{{../rank}}" data-index="{{@index}}"><span class="dim">Empty slot</span></li>
               {{else if missing}}
-                <li><span class="dim">{{name}} (missing)</span></li>
+                <li class="preset-slot" data-rank="{{../rank}}" data-index="{{@index}}"><span class="dim">{{name}} (missing)</span></li>
               {{else}}
-                <li class="spell-row" draggable="true"
+                <li class="preset-slot spell-row" draggable="true"
+                    data-rank="{{../rank}}" data-index="{{@index}}"
                     data-action="openSpell" data-spell-id="{{id}}">
                   <img src="{{img}}" alt="">
                   <span>{{name}}</span>
@@ -38,6 +39,10 @@
   <footer class="presets-footer">
     <button type="button" data-action="editPreset" {{#unless current}}disabled{{/unless}}>
       <i class="fas fa-pen-to-square"></i> Edit
+    </button>
+    <button type="button" data-action="updatePreset" {{#unless current}}disabled{{/unless}}>
+      <i class="fas fa-rotate"></i>
+      {{#if confirmUpdate}}Confirm Update?{{else}}Update{{/if}}
     </button>
     <button type="button" data-action="deletePreset" {{#unless current}}disabled{{/unless}}>
       <i class="fas fa-trash"></i>
