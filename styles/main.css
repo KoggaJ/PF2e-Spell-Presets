@@ -108,11 +108,12 @@
   text-align: center;
 }
 
+/*Spell Rank header Color*/
 .spell-presets-app .rank-header {
   margin: 0;
   padding: 0.25rem 0.5rem;
-  background: #302831;
-  color: #fff;
+  background: var(--table-header-bg-color, #302831);
+  color: var(--table-header-text-color, #fff);
 }
 
 .spell-presets-app .rank-spells {
@@ -127,14 +128,18 @@
   gap: 0.5rem;
   min-height: 2rem;
   margin: 0;
-  padding: 0.125rem 0.5rem;
-  border-bottom: 1px solid var(--color-border, #777);
+  padding: 1px 0.5rem;
+}
+
+.spell-presets-app .rank-spells li:nth-child(even) {
+  background: var(--table-row-color-even, rgba(128, 128, 128, 0.15));
 }
 
 .spell-presets-app .rank-spells img {
   width: 1.5rem;
   height: 1.5rem;
-  border: none;
+  border: 1px solid var(--color-border, #777);
+  border-radius: 2px;
 }
 
 .spell-presets-app .presets-footer {
@@ -151,9 +156,12 @@
   cursor: pointer;
 }
 
-.spell-presets-app .rank-spells li.spell-row:hover {
-  background: rgba(128, 128, 128, 0.2);
+/*This should make the spell buttons match Pathfinder character sheet font*/
+.spell-presets-app .rank-spells li.spell-row span:not(.action-glyph) {
+  font-family: var(--body-serif, sans-serif);
 }
+/*Removing it will return the font to the default Foundry one*/
+
 
 .spell-presets-app .rank-spells li.spell-row img {
   pointer-events: none;
