@@ -3,7 +3,7 @@ Spell Presets for Pathfinder 2e system adds a simple and un-intrusive way to sto
 
 Any Prepared-type spellcasting entry in a character sheet automatically receives a new "Spell Presets" button which opens the preset editor/selector.
 
-![The "Spell Presets" button on the chaarcter sheet](https://github.com/KoggaJ/PF2e-Spell-Presets/blob/main/Example%201.png?raw=true)
+![The "Spell Presets" button on the character sheet](https://github.com/KoggaJ/PF2e-Spell-Presets/blob/main/Example%201.png?raw=true)
 
 ![Preset editor menu](https://github.com/KoggaJ/PF2e-Spell-Presets/blob/main/Example%202.png?raw=true)
 
