@@ -24,7 +24,7 @@ Hooks.on("renderCharacterSheetPF2e", (app, html) => {
 
     const button = document.createElement("a");
     button.className = "spell-presets-button";
-    button.dataset.tooltip = "Spell presets";
+    button.dataset.tooltip = "Spell Presets";
     button.innerHTML = '<i class="fa-solid fa-fw fa-bookmark"></i>';
     button.addEventListener("click", (event) => {
       event.preventDefault();

@@ -120,7 +120,13 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
           if (!saved) return { empty: true };
           const spell = findSpell(this.entry, saved);
           return spell
-            ? { id: spell.id, name: spell.name, img: spell.img }
+            ? {
+                id: spell.id,
+                uuid: spell.uuid,
+                name: spell.name,
+                img: spell.img,
+                glyph: spell.actionGlyph
+              }
             : { missing: true, name: saved.name };
         })
       }));
@@ -151,6 +157,13 @@ export class SpellPresetsApp extends HandlebarsApplicationMixin(ApplicationV2) {
         () => divider.removeEventListener("pointermove", onMove),
         { once: true }
       );
+    });
+
+    this.element.querySelector(".presets-details").addEventListener("dragstart", (event) => {
+    const row = event.target.closest(".spell-row");
+    const spell = row && this.entry.actor.items.get(row.dataset.spellId);
+    if (!spell) return;
+    event.dataTransfer.setData("text/plain", JSON.stringify(spell.toDragData()));
     });
 
     this.#activateReordering(list);

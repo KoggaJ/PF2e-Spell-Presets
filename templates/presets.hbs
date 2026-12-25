@@ -10,7 +10,6 @@
     </div>
     <div class="presets-divider"></div>
     <div class="presets-details">
-          <div class="presets-details">
       {{#if current}}
         {{#each ranks}}
           <h4 class="rank-header">{{label}}</h4>
@@ -21,9 +20,11 @@
               {{else if missing}}
                 <li><span class="dim">{{name}} (missing)</span></li>
               {{else}}
-                <li class="spell-row" data-action="openSpell" data-spell-id="{{id}}">
+                <li class="spell-row" draggable="true"
+                    data-action="openSpell" data-spell-id="{{id}}">
                   <img src="{{img}}" alt="">
                   <span>{{name}}</span>
+                  {{#if glyph}}<span class="action-glyph">{{glyph}}</span>{{/if}}
                 </li>
               {{/if}}
             {{/each}}
@@ -32,7 +33,6 @@
       {{else}}
         <p class="presets-placeholder dim">Choose a preset to load</p>
       {{/if}}
-    </div>
     </div>
   </div>
   <footer class="presets-footer">
